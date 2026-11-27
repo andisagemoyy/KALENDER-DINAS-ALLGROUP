@@ -1,15 +1,15 @@
 'use strict';
-const CACHE_NAME = 'dinesan-andisa-shell-20261113-v7-handover-camera';
+const CACHE_NAME = 'dinesan-andisa-shell-20261128-v8-kai-smartcard';
 const SHELL_FILES = [
-  './', './index.html', './style.css?v=20261113-handover-camera', './app.js?v=20261113-handover-camera',
-  './duty-schedule.js?v=20261113-handover-camera', './duty-planner.js?v=20261113-handover-camera',
-  './duty-reminders.js?v=20261113-handover-camera', './monthly.js?v=20261113-handover-camera',
-  './duty-groups.js?v=20261113-handover-camera', './daily-camera.js?v=20261113-handover-camera', './leave.js', './zip.js',
-  './manifest.webmanifest', './manifest.webmanifest?v=20261113-handover-camera', './favicon.ico', './favicon.ico?v=20261006-kai', './apple-touch-icon.png',
+  './', './index.html', './style.css?v=20261128-kai-smartcard', './app.js?v=20261128-kai-smartcard',
+  './duty-schedule.js?v=20261128-kai-smartcard', './duty-planner.js?v=20261128-kai-smartcard',
+  './duty-reminders.js?v=20261128-kai-smartcard', './monthly.js?v=20261128-kai-smartcard',
+  './duty-groups.js?v=20261128-kai-smartcard', './daily-camera.js?v=20261128-kai-smartcard', './leave.js', './zip.js',
+  './manifest.webmanifest', './manifest.webmanifest?v=20261128-kai-smartcard', './favicon.ico', './favicon.ico?v=20261006-kai', './apple-touch-icon.png',
   './icons/favicon-kai.svg', './icons/favicon-kai-16.png', './icons/favicon-kai-32.png', './icons/favicon-kai-48.png',
   './icons/apple-touch-icon-kai.png', './icons/kai-icon-192.png', './icons/kai-icon-512.png', './icons/kai-maskable-512.png',
   './assets/kai.png', './assets/libur-template.jpg', './vendor/pdf-lib.min.js',
-  './report-logos.js?v=20261113-handover-camera', './monthly-report.js?v=20261113-handover-camera', './handover-camera.js?v=20261113-handover-camera'
+  './report-logos.js?v=20261128-kai-smartcard', './monthly-report.js?v=20261128-kai-smartcard', './handover-camera.js?v=20261128-kai-smartcard'
 ];
 self.addEventListener('install', event => event.waitUntil(
   caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting())

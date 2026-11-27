@@ -5,16 +5,17 @@ const reportCardCache = new Map();
 let reportCardSync = 0;
 let currentReportCard = null;
 
-function reportCardKey(group = activeDutyGroup, identity = officer) {
-  return `${group}:${identity.nipp}`;
+// One Smartcard per officer (NIPP). It is reused for every month and every
+// group until the officer replaces or removes it.
+function reportCardKey(identity = officer) {
+  return `smartcard:${identity.nipp}`;
 }
+const REPORT_CARD_GROUPS = ['A', 'B', 'C', 'D'];
+let reportCardUrl = null;
 function reportIsBusy() {
   return monthState.loading || monthState.importing || monthState.exporting || dutyGroupChanging;
 }
-async function readReportCard(key) {
-  if (reportCardCache.has(key)) return reportCardCache.get(key);
-  const db = await monthDatabase;
-  if (!db) return null;
+function readReportCardRaw(db, key) {
   return new Promise(resolve => {
     try {
       const request = db.transaction('reportCards', 'readonly').objectStore('reportCards').get(key);
@@ -22,6 +23,24 @@ async function readReportCard(key) {
       request.onerror = () => resolve(null);
     } catch { resolve(null); }
   });
+}
+async function readReportCard(key, identity = officer) {
+  if (reportCardCache.has(key)) return reportCardCache.get(key);
+  const db = await monthDatabase;
+  if (!db) return null;
+  let record = await readReportCardRaw(db, key);
+  if (!record) {
+    // Older versions stored the Smartcard per group ("A:76121"). Reuse the
+    // newest of those once, then keep it under the officer-wide key.
+    const groups = [activeDutyGroup, ...REPORT_CARD_GROUPS.filter(group => group !== activeDutyGroup)];
+    for (const group of groups) {
+      const legacy = await readReportCardRaw(db, `${group}:${identity.nipp}`);
+      if (legacy?.photo instanceof Blob) { record = { photo: legacy.photo, name: legacy.name || 'Smartcard', savedAt: legacy.savedAt || Date.now() }; break; }
+    }
+    if (record) await writeReportCard(key, record);
+  }
+  if (record) reportCardCache.set(key, record);
+  return record;
 }
 async function writeReportCard(key, record) {
   reportCardCache.set(key, record);
@@ -37,21 +56,39 @@ async function writeReportCard(key, record) {
     } catch { resolve(false); }
   });
 }
+function smartcardPanels() { return [...document.querySelectorAll('[data-smartcard]')]; }
 function updateReportCardControls() {
   const disabled = reportIsBusy() || !validOfficer(officer);
-  $('reportCardInput').disabled = disabled;
-  $('removeReportCard').disabled = disabled || !currentReportCard;
+  for (const panel of smartcardPanels()) {
+    panel.querySelector('.smartcard-input').disabled = disabled;
+    panel.querySelector('.smartcard-thumb').disabled = disabled;
+    panel.querySelector('.smartcard-remove').disabled = disabled || !currentReportCard;
+    panel.querySelector('.smartcard-remove').hidden = !currentReportCard;
+  }
+}
+function renderReportCard(record) {
+  if (reportCardUrl) { URL.revokeObjectURL(reportCardUrl); reportCardUrl = null; }
+  if (record?.photo instanceof Blob) reportCardUrl = URL.createObjectURL(record.photo);
+  const saved = record?.savedAt ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(record.savedAt)) : '';
+  for (const panel of smartcardPanels()) {
+    const image = panel.querySelector('.smartcard-img');
+    panel.classList.toggle('has-card', Boolean(reportCardUrl));
+    image.hidden = !reportCardUrl;
+    if (reportCardUrl) image.src = reportCardUrl; else image.removeAttribute('src');
+    panel.querySelector('.smartcard-empty').hidden = Boolean(reportCardUrl);
+    panel.querySelector('.smartcard-title').textContent = record ? 'Smartcard tersimpan ✓' : 'Belum ada Smartcard';
+    panel.querySelector('.smartcard-status').textContent = record
+      ? `NIPP ${officer.nipp}${saved ? ' · diunggah ' + saved : ''}. Otomatis masuk ke setiap PDF bulanan, semua grup.`
+      : 'Unggah sekali. Dipakai di semua PDF bulanan dan semua grup sampai kamu menggantinya.';
+    panel.querySelector('.smartcard-upload span').textContent = record ? 'Ganti Smartcard' : 'Unggah Smartcard';
+  }
 }
 async function syncReportCard() {
   const token = ++reportCardSync;
-  currentReportCard = null;
-  updateReportCardControls();
   const record = validOfficer(officer) ? await readReportCard(reportCardKey()) : null;
   if (token !== reportCardSync) return;
   currentReportCard = record;
-  $('reportCardStatus').textContent = record
-    ? `${record.name} · Grup ${activeDutyGroup}, NIPP ${officer.nipp}`
-    : 'Opsional · tampil di halaman kedua PDF.';
+  renderReportCard(record);
   updateReportCardControls();
 }
 
@@ -152,9 +189,9 @@ async function changeReportCard(file) {
   setMonthImporting(true);
   try {
     if (file) { await validateReportImage(file); await requestLocalPersistence(); }
-    const saved = await writeReportCard(key, file ? { photo: file, name: file.name } : null);
+    const saved = await writeReportCard(key, file ? { photo: file, name: file.name, savedAt: Date.now() } : null);
     await syncReportCard();
-    monthNotice(saved ? (file ? 'Smartcard tersimpan.' : 'Smartcard dihapus.') : 'Perubahan Smartcard berlaku untuk sesi ini; perangkat gagal menyimpan perubahan.', !saved);
+    monthNotice(saved ? (file ? 'Smartcard tersimpan. Mulai sekarang otomatis masuk ke setiap PDF bulanan.' : 'Smartcard dihapus. Halaman Smartcard di PDF akan kosong.') : 'Perubahan Smartcard berlaku untuk sesi ini; perangkat gagal menyimpan perubahan.', !saved);
   } catch (error) { monthNotice(`Smartcard: ${error.message}`, true); }
   finally { setMonthImporting(false); }
 }
@@ -309,7 +346,7 @@ async function exportMonthlyReport() {
   $('exportProgress').hidden = false; $('exportProgressBar').max = records.length; $('exportProgressBar').value = 0;
   $('exportProgressText').textContent = 'Menyiapkan sampul PDF…';
   try {
-    const smartcard = (await readReportCard(reportCardKey(group, identity)))?.photo;
+    const smartcard = (await readReportCard(reportCardKey(identity), identity))?.photo;
     const blob = await buildMonthlyReport({
       month, group, identity, records, smartcard, cancelled: () => monthState.cancel,
       onProgress: (count, date) => {
@@ -319,7 +356,7 @@ async function exportMonthlyReport() {
     });
     if (monthState.cancel) throw new Error('EXPORT_CANCELLED');
     monthDownload(blob, `Laporan-Kegiatan-JAKK-${identity.nipp}-${month}.pdf`);
-    monthNotice(`PDF rekap ${REPORT_MONTHS[Number(month.slice(5)) - 1]} berhasil diunduh, termasuk dokumen serah terima yang terisi.`);
+    monthNotice(`PDF rekap ${REPORT_MONTHS[Number(month.slice(5)) - 1]} berhasil diunduh${smartcard ? ' dengan Smartcard' : ''}, termasuk dokumen serah terima yang terisi.${smartcard ? '' : ' Smartcard belum diunggah, jadi halamannya masih kosong.'}`, !smartcard);
   } catch (error) {
     monthNotice(error.message === 'EXPORT_CANCELLED' ? 'Unduhan PDF dibatalkan. Draf tetap tersimpan.' : `Gagal membuat PDF: ${error.message}`, error.message !== 'EXPORT_CANCELLED');
   } finally {
@@ -336,12 +373,20 @@ $('handoverMonth').addEventListener('change', async event => {
   $('monthPicker').value = value;
   await chooseMonth(value);
 });
-$('reportCardInput').addEventListener('change', async event => {
-  const input = event.target;
-  if (input.files[0]) await changeReportCard(input.files[0]);
-  input.value = '';
-});
-$('removeReportCard').addEventListener('click', () => changeReportCard(null));
+for (const panel of smartcardPanels()) {
+  const input = panel.querySelector('.smartcard-input');
+  input.addEventListener('change', async () => {
+    if (input.files[0]) await changeReportCard(input.files[0]);
+    input.value = '';
+  });
+  panel.querySelector('.smartcard-thumb').addEventListener('click', () => { if (!input.disabled) input.click(); });
+  panel.querySelector('.smartcard-remove').addEventListener('click', () => {
+    if (confirmRemoveSmartcard()) changeReportCard(null);
+  });
+}
+function confirmRemoveSmartcard() {
+  return window.confirm('Hapus Smartcard? PDF bulanan berikutnya akan tanpa Smartcard sampai kamu mengunggah lagi.');
+}
 updateMonthSummary();
 syncReportCard();
 

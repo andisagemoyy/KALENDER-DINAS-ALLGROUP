@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1468d8">
+  <meta name="theme-color" content="#262a7c">
   <meta name="description" content="Kalender dinas Grup A–D, jadwal otomatis 6 hari kerja dan 2 hari libur, serta rekap foto IMO.">
   <title>Kalender Dinas</title>
-  <link rel="manifest" href="manifest.webmanifest?v=20261113-handover-camera">
+  <link rel="manifest" href="manifest.webmanifest?v=20261128-kai-smartcard">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Dinesan Andyking">
   <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261006-kai">
@@ -14,25 +14,25 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-kai-32.png">
   <link rel="icon" type="image/svg+xml" href="icons/favicon-kai.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-kai.png">
-  <link rel="stylesheet" href="style.css?v=20261113-handover-camera">
-  <script src="app.js?v=20261113-handover-camera" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261128-kai-smartcard">
+  <script src="app.js?v=20261128-kai-smartcard" defer></script>
   <script src="leave.js" defer></script>
   <script src="zip.js" defer></script>
-  <script src="duty-schedule.js?v=20261113-handover-camera" defer></script>
-  <script src="duty-planner.js?v=20261113-handover-camera" defer></script>
-  <script src="monthly.js?v=20261113-handover-camera" defer></script>
-  <script src="daily-camera.js?v=20261113-handover-camera" defer></script>
-  <script src="duty-reminders.js?v=20261113-handover-camera" defer></script>
-  <script src="duty-groups.js?v=20261113-handover-camera" defer></script>
+  <script src="duty-schedule.js?v=20261128-kai-smartcard" defer></script>
+  <script src="duty-planner.js?v=20261128-kai-smartcard" defer></script>
+  <script src="monthly.js?v=20261128-kai-smartcard" defer></script>
+  <script src="daily-camera.js?v=20261128-kai-smartcard" defer></script>
+  <script src="duty-reminders.js?v=20261128-kai-smartcard" defer></script>
+  <script src="duty-groups.js?v=20261128-kai-smartcard" defer></script>
   <script src="vendor/pdf-lib.min.js" defer></script>
-  <script src="report-logos.js?v=20261113-handover-camera" defer></script>
-  <script src="monthly-report.js?v=20261113-handover-camera" defer></script>
-  <script src="handover-camera.js?v=20261113-handover-camera" defer></script>
+  <script src="report-logos.js?v=20261128-kai-smartcard" defer></script>
+  <script src="monthly-report.js?v=20261128-kai-smartcard" defer></script>
+  <script src="handover-camera.js?v=20261128-kai-smartcard" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">◉</span><span>Kalender<span class="brand-light"> Dinas</span><small>KALENDER DINAS PRIBADI</small></span></a>
-    <span class="header-label">STASIUN JAKARTA KOTA</span>
+    <a class="brand" href="./" aria-label="Kalender Dinas KAI, beranda"><span class="brand-logo"><img src="assets/kai.png" alt="KAI" width="99" height="44"></span><span class="brand-text">Kalender<span class="brand-light"> Dinas</span><small>DAOP 1 JAKARTA · STASIUN JAKARTA KOTA</small></span></a>
+    <span class="header-label">DINESAN ANDYKING</span>
   </header>
   <nav class="mode-tabs" aria-label="Mode kerja"><button id="monthlyTab" class="mode-tab selected" type="button" aria-pressed="true">Kalender dinas</button><button id="cameraTab" class="mode-tab" type="button" aria-pressed="false">Kamera satu foto</button><button id="handoverTab" class="mode-tab" type="button" aria-pressed="false">Serah Terima</button></nav>
   <section class="duty-group-panel" aria-label="Pilihan grup dinas">
@@ -40,7 +40,7 @@
     <div class="duty-group-info"><strong id="dutyGroupSummary">Grup A · 2–3 Oktober 2026: Pagi 1–2</strong><p>Malam 1–2 → Siang 1–2 → Pagi 1–2 → Libur 1–2, lalu berulang.</p><small id="dutyGroupStatus" role="status" aria-live="polite">Kalender dan timestamp mengikuti grup pilihanmu. Draf foto dan dinas tambahan tersimpan per grup di perangkat ini.</small></div>
   </section>
   <main id="monthlyWorkspace" class="monthly-workspace">
-    <div class="monthly-heading"><div><span class="eyebrow"></span><h1>Dinasmu, sudah terjadwal.</h1><p>6 hari kerja, 2 hari libur. Jadwal terhitung otomatis, foto bisa diisi sedikit demi sedikit.</p></div><label class="month-picker">Bulan kalender<input id="monthPicker" type="month" required></label></div>
+    <div class="monthly-heading"><div><span class="eyebrow">KAI · DAOP 1 JAKARTA</span><h1>Dinasmu, sudah terjadwal.</h1><p>6 hari kerja, 2 hari libur. Jadwal terhitung otomatis, foto bisa diisi sedikit demi sedikit.</p></div><label class="month-picker">Bulan kalender<input id="monthPicker" type="month" required></label></div>
     <section class="duty-panel" aria-label="Kalender dan pengingat dinas">
       <div class="duty-upcoming" aria-label="Dinas hari ini dan besok">
         <article id="dutyToday" class="duty-reminder"><span class="eyebrow">HARI INI</span><strong></strong><small></small></article>
@@ -59,6 +59,11 @@
       <details class="reminder-settings"><summary>Pengingat &amp; notifikasi</summary><p>Pengingat otomatis 3 jam sebelum IJK, dalam WIB. Jam ini terpisah dari timestamp foto.</p><div class="reminder-time-grid"><label>IJK Pagi<input id="reminderTimePagi" type="time" value="07:00" readonly><small>Pengingat 04.00 WIB</small></label><label>IJK Siang<input id="reminderTimeSiang" type="time" value="15:00" readonly><small>Pengingat 12.00 WIB</small></label><label>IJK Malam<input id="reminderTimeMalam" type="time" value="22:00" readonly><small>Pengingat 19.00 WIB</small></label><label>Ingatkan sebelum<select id="reminderLead" disabled><option value="180" selected>3 jam sebelum IJK</option></select></label></div><div class="reminder-actions"><button id="saveReminderSettings" class="button secondary" type="button">Simpan pengingat</button><button id="enableDutyNotifications" class="button primary" type="button">Aktifkan notifikasi web</button><button id="testDutyNotification" class="text-button" type="button">Tes notifikasi</button><button id="exportDutyCalendar" class="button secondary" type="button">Unduh kalender HP (.ics)</button></div><p id="reminderStatus" role="status" aria-live="polite"></p><p class="note">Notifikasi web diperiksa saat halaman aktif. Untuk pengingat saat web ditutup, impor file .ics ke Kalender HP dan periksa alarmnya. File kalender memuat bulan yang sedang dilihat; perubahan berikutnya perlu diimpor kembali.</p></details>
     </section>
     <details id="dutyPhotoSection" class="photo-recap"><summary>Foto timestamp dan rekap bulanan</summary>
+    <section class="smartcard-panel" data-smartcard aria-label="Smartcard untuk PDF bulanan (rekap bulanan)">
+      <button class="smartcard-thumb" type="button" aria-label="Pilih gambar Smartcard"><img class="smartcard-img" alt="Smartcard tersimpan" hidden><span class="smartcard-empty"><b>SMARTCARD</b><small>Belum ada</small></span></button>
+      <div class="smartcard-info"><span class="eyebrow">SMARTCARD · MASUK OTOMATIS KE PDF</span><strong class="smartcard-title">Belum ada Smartcard</strong><small class="smartcard-status" role="status">Unggah sekali. Dipakai di semua PDF bulanan dan semua grup sampai kamu menggantinya.</small></div>
+      <div class="smartcard-actions"><label class="button primary smartcard-upload"><span>Unggah Smartcard</span><input class="smartcard-input" type="file" accept="image/*" hidden></label><button class="smartcard-remove text-button" type="button" disabled>Hapus</button></div>
+    </section>
     <div class="monthly-toolbar">
       <div class="monthly-officer"><span class="eyebrow">PETUGAS</span><strong id="monthlyOfficerName">ANDISA JATI APRILIA ABADI</strong><span id="monthlyOfficerNipp">NIPP 76121</span><button class="text-button officer-open" type="button">Ganti / simpan petugas</button></div>
       <div class="default-settings"><label class="field-label" for="defaultShift">Dinas untuk foto baru</label><select id="defaultShift"><option value="AUTO">OTOMATIS SESUAI TANGGAL</option><option value="PAGI">PAGI</option><option value="SIANG">SIANG</option><option value="MALAM">MALAM</option></select><button id="applyDefaultShift" class="text-button" type="button">Terapkan ke foto yang terisi</button></div>
@@ -66,11 +71,6 @@
     </div>
     <div class="monthly-summary"><div><strong id="monthSummary">0 foto</strong><span id="monthEmptySummary"></span><progress id="monthCompletion" value="0" max="31" aria-label="Kelengkapan rekap"></progress></div><div class="summary-actions"><span id="draftStatus" class="draft-status">Draf di perangkat ini</span><button id="exportMonthlyPdf" class="button primary" type="button" disabled>Unduh PDF Bulanan ↓</button><button id="exportMonth" class="button download" type="button" disabled>Unduh semua ZIP ↓</button></div></div>
     <div id="monthProgressSlot"><div id="exportProgress" class="export-progress" hidden><progress id="exportProgressBar" max="1" value="0"></progress><span id="exportProgressText"></span><button id="cancelExport" class="text-button" type="button">Batalkan</button></div></div>
-    <div class="report-card-tools">
-      <div><strong>Smartcard</strong><small id="reportCardStatus" role="status">Opsional · tampil di halaman kedua PDF.</small></div>
-      <label class="button secondary" for="reportCardInput">Pilih gambar<input id="reportCardInput" type="file" accept="image/*" hidden></label>
-      <button id="removeReportCard" class="text-button" type="button" disabled>Hapus Smartcard</button>
-    </div>
     <p id="monthMessage" class="message" role="status" aria-live="polite">Unggah banyak foto sekaligus, atau pilih foto pada tanggal tertentu.</p>
     <div id="dayGrid" class="day-grid" aria-label="Foto per tanggal"></div>
     </details>
@@ -128,6 +128,11 @@
         <p>Unggah foto atau PDF, atau ambil foto langsung dengan kamera belakang. Hasil masuk ke rekap bulanan pada tanggal dinas yang dipilih. Tanggal LIBUR terkunci.</p></div>
         <label class="field-label" for="handoverMonth">Bulan rekap<input id="handoverMonth" type="month" min="1900-01" max="9999-12"></label>
       </div>
+      <section class="smartcard-panel" data-smartcard aria-label="Smartcard untuk PDF bulanan (serah terima)">
+      <button class="smartcard-thumb" type="button" aria-label="Pilih gambar Smartcard"><img class="smartcard-img" alt="Smartcard tersimpan" hidden><span class="smartcard-empty"><b>SMARTCARD</b><small>Belum ada</small></span></button>
+      <div class="smartcard-info"><span class="eyebrow">SMARTCARD · MASUK OTOMATIS KE PDF</span><strong class="smartcard-title">Belum ada Smartcard</strong><small class="smartcard-status" role="status">Unggah sekali. Dipakai di semua PDF bulanan dan semua grup sampai kamu menggantinya.</small></div>
+      <div class="smartcard-actions"><label class="button primary smartcard-upload"><span>Unggah Smartcard</span><input class="smartcard-input" type="file" accept="image/*" hidden></label><button class="smartcard-remove text-button" type="button" disabled>Hapus</button></div>
+    </section>
       <div class="handover-actions">
         <strong id="handoverSummary">Memuat tanggal…</strong>
         <button id="handoverExportPdf" class="button primary" type="button" disabled>Unduh PDF Bulanan ↓</button>

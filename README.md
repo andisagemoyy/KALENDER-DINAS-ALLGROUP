@@ -89,7 +89,7 @@ Tanggal tanpa foto tetap kosong, kecuali jika ditandai LIBUR. Unggah massal mele
 4. Tekan **Unduh PDF Bulanan** dari salah satu tampilan. PDF A4 mendatar berisi sampul identitas **STASIUN JAKARTAKOTA · DAOP 1 JAKARTA**, halaman Smartcard, dan kolom Tanggal, Kegiatan, Dokumentasi, dan Serah Terima.
 5. Dokumen muncul di kolom **Serah Terima** pada tanggalnya. PDF dengan beberapa halaman mendapat lembar lanjutan pada tanggal yang sama. Kolom yang belum diisi dibiarkan kosong. Hari LIBUR ditandai **LIBUR** dan tidak menampilkan unggahan.
 
-Draf foto dan serah terima disimpan per grup dan tanggal di perangkat ini. Smartcard disimpan per grup dan NIPP. PDF dibuat di browser. Pilihan unduhan ZIP tetap tersedia.
+Draf foto dan serah terima disimpan per grup dan tanggal di perangkat ini. **Smartcard cukup diunggah sekali** melalui panel Smartcard di **Foto timestamp dan rekap bulanan** atau di tab **Serah Terima**. Smartcard disimpan per NIPP dan otomatis masuk ke halaman kedua setiap PDF bulanan, untuk semua bulan dan semua grup, sampai diganti atau dihapus. Smartcard lama yang dulu tersimpan per grup dipindahkan otomatis. PDF dibuat di browser. Pilihan unduhan ZIP tetap tersedia.
 
 ## Hari LIBUR
 
